@@ -98,8 +98,7 @@ const hm = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit'
           <div>
             <dt>Tensão de linha</dt>
             <dd>
-              <span>{{ r.vab | number: '1.1-1' }}</span
-              ><span>{{ r.vbc | number: '1.1-1' }}</span
+              <span>{{ r.vab | number: '1.1-1' }}</span><span>{{ r.vbc | number: '1.1-1' }}</span
               ><span>{{ r.vca | number: '1.1-1' }}</span
               ><small>V</small>
             </dd>
@@ -107,8 +106,7 @@ const hm = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit'
           <div>
             <dt>Corrente por fase</dt>
             <dd>
-              <span>{{ r.ia | number: '1.1-1' }}</span
-              ><span>{{ r.ib | number: '1.1-1' }}</span
+              <span>{{ r.ia | number: '1.1-1' }}</span><span>{{ r.ib | number: '1.1-1' }}</span
               ><span>{{ r.ic | number: '1.1-1' }}</span
               ><small>A</small>
             </dd>
@@ -125,8 +123,7 @@ const hm = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit'
           <div>
             <dt>Energia acumulada</dt>
             <dd>
-              <span>{{ r.eptotFwd | number: '1.1-1' }}</span
-              ><small>kWh</small>
+              <span>{{ r.eptotFwd | number: '1.1-1' }}</span><small>kWh</small>
             </dd>
           </div>
         </dl>
