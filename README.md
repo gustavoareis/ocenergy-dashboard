@@ -10,6 +10,10 @@ em duas visões que não se misturam:
   tensões, correntes e fator de potência, e projeta a demanda do intervalo de 15 minutos
   antes de ele fechar, para dar tempo de cortar carga e evitar multa por ultrapassagem.
 
+Este repositório contém o **dashboard em Angular**. Em produção ele faz parte de um sistema
+hospedado numa VPS, junto com uma API em Python e um banco de dados SQL (veja
+[Arquitetura](#arquitetura)).
+
 ![Histórico CCEE, mês atual](docs/screenshots/ccee-mes.png)
 
 | Histórico CCEE, ano | Tempo real |
@@ -67,12 +71,44 @@ O menu lateral mostra o status de cada fonte ao lado da página correspondente e
 do contrato. Ele pode ser recolhido pelo botão no topo ou pela tecla `[`, e a escolha
 fica salva no navegador.
 
-## Como os dados se combinam
+## Arquitetura
+
+Em produção, tudo roda numa VPS. A API em Python é a única peça que fala com as fontes
+externas: ela busca a medição na API da CCEE, lê o multimedidor via Modbus, grava os dados
+no banco SQL e serve o dashboard.
 
 ```mermaid
 flowchart LR
-  CCEE[(API CCEE<br/>intervalos de 15 min)] -->|consulta periódica| CS[CceeService]
-  GW[Gateway Modbus<br/>WebSocket] -->|leitura a cada ~2 s| MS[ModbusService]
+  CCEE[API da CCEE]
+  MED[Multimedidor<br/>Modbus]
+
+  subgraph VPS
+    API[API Python]
+    DB[(Banco SQL)]
+    WEB[Dashboard Angular<br/>arquivos estáticos]
+  end
+
+  CCEE -->|medição consolidada| API
+  MED -->|leituras| API
+  API <-->|grava e consulta| DB
+  WEB -->|HTTP: intervalos de 15 min| API
+  API -->|WebSocket: leituras ao vivo| WEB
+  U[Navegador] --> WEB
+```
+
+| Camada | Papel |
+| --- | --- |
+| Dashboard Angular (este repositório) | interface: as duas páginas, cálculos de exibição e alertas |
+| API Python | coleta da CCEE e do Modbus, persistência e endpoints para o dashboard |
+| Banco SQL | histórico de intervalos da CCEE e das leituras do multimedidor |
+| VPS | hospeda a API, o banco e o build estático do dashboard |
+
+### Dentro do dashboard
+
+```mermaid
+flowchart LR
+  A1[API Python<br/>HTTP] -->|consulta periódica| CS[CceeService]
+  A2[API Python<br/>WebSocket] -->|leitura a cada ~2 s| MS[ModbusService]
   CS --> ES[EnergyStore]
   MS --> RS[RealtimeStore]
   MS -. energia ainda não consolidada<br/>só como aviso .-> ES
@@ -103,15 +139,17 @@ Definidas em [`tariff.ts`](src/app/core/domain/tariff.ts) e no contrato em
 | Excedente reativo capacitivo | apurado das 0h às 6h |
 | Cálculo do excedente | `kWh × (0,92 / FP − 1)` quando FP < 0,92 |
 
-## Ligando às fontes reais
+## Ligando à API
 
-Tudo fica em [`src/app/core/config/feed.config.ts`](src/app/core/config/feed.config.ts):
+O dashboard não acessa a CCEE nem o multimedidor diretamente: os dois endereços abaixo são
+endpoints da API Python. A configuração fica em
+[`src/app/core/config/feed.config.ts`](src/app/core/config/feed.config.ts):
 
 | Campo | Para quê |
 | --- | --- |
-| `cceeApiUrl` | endpoint da medição consolidada |
-| `cceePollMs` | intervalo entre consultas à CCEE (padrão 60 s) |
-| `modbusWsUrl` | WebSocket do gateway Modbus |
+| `cceeApiUrl` | endpoint da API que devolve a medição consolidada da CCEE |
+| `cceePollMs` | intervalo entre consultas (padrão 60 s) |
+| `modbusWsUrl` | WebSocket da API que repassa as leituras do multimedidor |
 | `modbusTickMs` | período de leitura simulado no modo demonstração |
 | `staleAfterMs` | tempo sem leitura até o feed ser marcado como atrasado |
 | `meters` | medidores disponíveis no seletor |
@@ -126,7 +164,7 @@ intervalos de 15 min. `kvarh` negativo indica energia capacitiva.
 ]
 ```
 
-**Modbus**: o painel abre `{modbusWsUrl}?serial=OC0001` e o gateway envia uma leitura por
+**Modbus**: o painel abre `{modbusWsUrl}?serial=OC0001` e a API envia uma leitura por
 mensagem. Potência e demanda em W, energia em kWh.
 
 ```json
@@ -196,12 +234,14 @@ docs/screenshots/                       imagens deste README
 
 ## Stack
 
-Angular 22 (standalone, signals, zoneless), ECharts 6 com importação modular, SCSS e
-Prettier.
+- **Dashboard (este repositório)**: Angular 22 (standalone, signals, zoneless), ECharts 6
+  com importação modular, SCSS e Prettier.
+- **Backend**: API em Python e banco de dados SQL.
+- **Infraestrutura**: VPS hospedando a API, o banco e o build estático do dashboard.
 
 ## Próximos passos
 
-- Ligar `cceeApiUrl` e `modbusWsUrl` às fontes de produção.
+- Apontar `cceeApiUrl` e `modbusWsUrl` para os endpoints da API Python em produção.
 - Cadastrar os demais medidores e o contrato real de cada um.
 - Testes unitários para as regras de [`tariff.ts`](src/app/core/domain/tariff.ts) e para
   a previsão do mês.
