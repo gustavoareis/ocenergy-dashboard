@@ -1,0 +1,106 @@
+<aside class="side" [attr.aria-label]="'Menu' + (collapsed() ? ' recolhido' : '')">
+  <div class="side-top">
+    <a class="brand" routerLink="/ccee" aria-label="OC Energy, ir para o histórico CCEE">
+      <img src="brand/oc-energy-mark.png" alt="" width="112" height="112" />
+    </a>
+    <button
+      type="button"
+      class="collapse"
+      (click)="toggle()"
+      [attr.aria-label]="collapsed() ? 'Expandir menu' : 'Recolher menu'"
+      [attr.aria-expanded]="!collapsed()"
+      [title]="(collapsed() ? 'Expandir menu' : 'Recolher menu') + ' ( [ )'"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="2.5" width="12" height="11" rx="2" />
+        <path d="M6 2.5v11" />
+        <path [attr.d]="collapsed() ? 'M9 6.5l1.5 1.5L9 9.5' : 'M11 6.5L9.5 8 11 9.5'" />
+      </svg>
+    </button>
+  </div>
+
+  <label class="meter fold">
+    <span>Medidor</span>
+    <select [value]="store.meter().id" (change)="store.selectMeter($any($event.target).value)">
+      @for (m of store.cfg.meters; track m.id) {
+        <option [value]="m.id">{{ m.name }}</option>
+      }
+    </select>
+    <small>{{ store.meter().id }}, multimedidor {{ store.meter().serial }}</small>
+  </label>
+
+  <nav aria-label="Páginas">
+    <a
+      routerLink="/ccee"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [attr.data-state]="cceeFeed().state"
+      [title]="collapsed() ? 'Histórico CCEE, ' + cceeFeed().detail : ''"
+    >
+      <span class="nav-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          <path d="M3 15V9M7 15V5M11 15V8M15 15V3" />
+        </svg>
+        <i class="dot"></i>
+      </span>
+      <span class="nav-text">
+        <span class="nav-title">Histórico CCEE</span>
+        <span class="nav-src"
+          ><span class="sr-only">CCEE {{ cceeFeed().label }}:</span>{{ cceeFeed().detail }}</span
+        >
+      </span>
+    </a>
+    <a
+      routerLink="/tempo-real"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [attr.data-state]="modbusFeed().state"
+      [title]="collapsed() ? 'Tempo real, Modbus ' + modbusFeed().detail : ''"
+    >
+      <span class="nav-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          <path d="M1.5 9.5h3l2-5 3.5 9 2-4h4.5" />
+        </svg>
+        <i class="dot"></i>
+      </span>
+      <span class="nav-text">
+        <span class="nav-title">Tempo real</span>
+        <span class="nav-src"
+          ><span class="sr-only">Modbus {{ modbusFeed().label }}:</span>Modbus,
+          {{ modbusFeed().detail }}</span
+        >
+      </span>
+    </a>
+  </nav>
+
+  <div class="fold side-bottom">
+    <h2 class="contract-title">Contrato</h2>
+    <dl class="contract">
+      <div>
+        <dt>Demanda contratada</dt>
+        <dd>{{ contract().demandKw }} kW</dd>
+      </div>
+      <div>
+        <dt>Limite com tolerância</dt>
+        <dd>{{ limit() | number: '1.0-1' }} kW</dd>
+      </div>
+      <div>
+        <dt>Fator de potência mínimo</dt>
+        <dd>{{ contract().pfRef | number: '1.2-2' }}</dd>
+      </div>
+      <div>
+        <dt>Horário de ponta</dt>
+        <dd>18h–21h, dias úteis</dd>
+      </div>
+    </dl>
+    @if (store.demo) {
+      <p class="demo">Demonstração: leituras simuladas a partir dos arquivos de exemplo.</p>
+    }
+  </div>
+</aside>
+
+<main class="content">
+  <div class="content-inner">
+    <router-outlet />
+  </div>
+</main>

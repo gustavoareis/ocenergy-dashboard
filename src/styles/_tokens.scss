@@ -1,0 +1,30 @@
+/* Tokens da marca OC Energy: cores, tipografia e espaçamento. */
+:root {
+  /* marca OC Energy: azul-marinho + filete limão */
+  --abyss: #0a1124;
+  --navy: #131a33;
+  --navy-raised: #18213f;
+  --rule: #26304f;
+  --ink: #e8ecf4;
+  --muted: #8e99b5;
+  --faint: #5a6688;
+  --lime: #d4e04f;
+  --cyan: #35a2da;
+  --rose: #d9739a;
+  --crit: #ff6b5b;
+  --warn: #f2b84b;
+
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+
+  /* escala tipográfica (razão 1,25) */
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-md: 0.9375rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.75rem;
+  --t-hero: clamp(3.5rem, 8vw, 6.5rem);
+
+  --gutter: clamp(16px, 3vw, 32px);
+  color-scheme: dark;
+}
