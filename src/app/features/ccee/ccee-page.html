@@ -1,0 +1,141 @@
+<header class="page-head">
+  <h2>Histórico CCEE</h2>
+  <p class="sub">
+    Medição oficial usada no faturamento
+    @if (until()) {
+      , consolidada até {{ until() }}
+    }
+    .
+  </p>
+  @if (store.pendingKwh() > 0.5) {
+    <p class="pending">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <circle cx="7" cy="7" r="5.5" />
+        <path d="M7 4v3.2l2 1.3" />
+      </svg>
+      <span
+        >O Modbus já mediu mais {{ store.pendingKwh() | number: '1.0-0' }} kWh, que entram aqui
+        quando a CCEE consolidar.</span
+      >
+      <a routerLink="/tempo-real">Ver no tempo real</a>
+    </p>
+  }
+</header>
+
+<div class="toolbar">
+  <div class="seg" role="radiogroup" aria-label="Período">
+    @for (p of periods; track p.id) {
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="store.period() === p.id"
+        (click)="setPeriod(p.id)"
+      >
+        {{ p.label }}
+      </button>
+    }
+  </div>
+  <p class="period-label">{{ periodLabel() }}</p>
+</div>
+
+<dl class="kpis">
+  <div class="kpi">
+    <dt>Consumo ativo</dt>
+    <dd class="value">
+      <span class="num" [ocCount]="k().total / 1000" [decimals]="1"></span
+      ><span class="unit">MWh</span>
+    </dd>
+    <dd class="split">
+      <span><i class="sw fora"></i>Fora ponta {{ k().fora / 1000 | number: '1.1-1' }}</span>
+      <span><i class="sw ponta"></i>Ponta {{ k().ponta / 1000 | number: '1.1-1' }}</span>
+    </dd>
+  </div>
+  <div class="kpi" [class.alert]="k().overCount > 0">
+    <dt>Demanda máxima</dt>
+    <dd class="value">
+      <span class="num" [ocCount]="k().peakKw" [decimals]="1"></span><span class="unit">kW</span>
+    </dd>
+    <dd class="split">
+      <span>em {{ k().peakAt ? fmt(k().peakAt) : '' }}</span>
+      @if (k().overCount > 0) {
+        <span class="over">
+          <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M7 2.5l5 9H2z M7 6v2.5 M7 10v.2" />
+          </svg>
+          {{ k().overCount }} {{ k().overCount === 1 ? 'intervalo' : 'intervalos' }} acima de
+          {{ k().limit | number: '1.0-1' }} kW
+        </span>
+      } @else {
+        <span>Sem ultrapassagem do limite de {{ k().limit | number: '1.0-1' }} kW</span>
+      }
+    </dd>
+  </div>
+  <div class="kpi">
+    <dt>Reativo excedente</dt>
+    <dd class="value">
+      <span class="num" [ocCount]="k().inductive + k().capacitive"></span
+      ><span class="unit">kVArh</span>
+    </dd>
+    <dd class="split">
+      <span><i class="sw ind"></i>Indutivo {{ k().inductive | number: '1.0-0' }}</span>
+      <span><i class="sw cap"></i>Capacitivo {{ k().capacitive | number: '1.0-0' }}</span>
+    </dd>
+  </div>
+  <div class="kpi">
+    <dt>Média diária</dt>
+    <dd class="value">
+      <span class="num" [ocCount]="k().avgDaily"></span><span class="unit">kWh</span>
+    </dd>
+    <dd class="split">
+      <span>em {{ k().dayCount }} dias</span>
+    </dd>
+  </div>
+</dl>
+
+<div class="grid">
+  <oc-panel [heading]="demandTitle()" [note]="demandNote()">
+    <div class="chart" [ocChart]="demandOpt()"></div>
+  </oc-panel>
+
+  <oc-panel heading="Consumo diário" note="Ponta e fora ponta, com média móvel de 7 dias">
+    <div class="chart" [ocChart]="dailyOpt()"></div>
+  </oc-panel>
+
+  <oc-panel
+    [heading]="'Consumo de ' + currentMonth().toLowerCase()"
+    note="Acumulado dia a dia e previsão até o fim do mês, pela média dos últimos 28 dias"
+  >
+    <dl class="mini">
+      <div>
+        <dt>Consolidado</dt>
+        <dd>{{ f().realTotal / 1000 | number: '1.1-1' }} <small>MWh</small></dd>
+      </div>
+      <div>
+        <dt>Previsto no fim do mês</dt>
+        <dd>
+          {{ f().projected / 1000 | number: '1.1-1' }}
+          <small>MWh{{ delta() ? ', ' + delta() : '' }}</small>
+        </dd>
+      </div>
+    </dl>
+    <ul class="legend">
+      <li><i class="sw lime"></i>{{ currentMonth() }}</li>
+      <li><i class="sw lime dashed"></i>Previsto</li>
+      <li><i class="sw ramp"></i>Meses anteriores, mais forte = mais recente</li>
+    </ul>
+    <div class="chart" [ocChart]="monthlyOpt()"></div>
+  </oc-panel>
+
+  <oc-panel
+    [heading]="'Excedente reativo por ' + (store.reactiveSeries().daily ? 'dia' : 'hora')"
+    note="Energia cobrada quando o fator de potência fica abaixo de 0,92"
+  >
+    @if (store.reactiveSeries().rows.length) {
+      <div class="chart" [ocChart]="reactiveOpt()"></div>
+    } @else {
+      <p class="empty">
+        Nenhum excedente reativo no período. O fator de potência ficou acima de 0,92 o tempo todo.
+      </p>
+    }
+  </oc-panel>
+</div>
