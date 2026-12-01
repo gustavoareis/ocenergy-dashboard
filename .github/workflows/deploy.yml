@@ -1,0 +1,59 @@
+name: Deploy no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Um deploy por vez; um push novo cancela o que ainda está na fila.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Confere formatação e tipos
+        run: |
+          npm run format:check
+          npm run typecheck
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      # O site fica em /<repositório>/, então o base href precisa apontar para lá.
+      - name: Build
+        run: npx ng build --base-href "${{ steps.pages.outputs.base_path }}/"
+
+      # O Pages não conhece as rotas do Angular: o 404.html devolve o app em /ccee, /tempo-real etc.
+      - name: Fallback de rotas
+        run: cp dist/ocenergy-dashboard/browser/index.html dist/ocenergy-dashboard/browser/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/ocenergy-dashboard/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

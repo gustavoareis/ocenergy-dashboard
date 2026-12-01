@@ -14,6 +14,9 @@ Este repositório contém o **dashboard em Angular**. Em produção ele faz part
 hospedado numa VPS, junto com uma API em Python e um banco de dados SQL (veja
 [Arquitetura](#arquitetura)).
 
+**Demonstração online:** https://gustavoareis.github.io/ocenergy-dashboard/ (dados
+simulados a partir dos arquivos de exemplo).
+
 ![Histórico CCEE, mês atual](docs/screenshots/ccee-mes.png)
 
 | Histórico CCEE, ano | Tempo real |
@@ -37,6 +40,21 @@ npm start            # http://localhost:4200
 | `npm run format` / `format:check` | formata ou confere a formatação com Prettier |
 
 Sem configuração, o painel abre em **modo demonstração** (veja abaixo).
+
+### Deploy da demonstração
+
+Cada push na `main` publica a demonstração no GitHub Pages pelo workflow
+[`deploy.yml`](.github/workflows/deploy.yml), que também pode ser disparado à mão na aba
+Actions. O workflow:
+
+1. instala as dependências com `npm ci` (Node 24);
+2. confere a formatação e os tipos, e para se algo falhar;
+3. gera o build com o `base href` do Pages (`/ocenergy-dashboard/`);
+4. copia `index.html` para `404.html`, para que links diretos como `/ccee?periodo=ano`
+   abram o app em vez de um erro 404;
+5. publica a pasta `dist/ocenergy-dashboard/browser`.
+
+Em produção o dashboard roda na VPS, junto da API; o Pages serve só a demonstração.
 
 ## Páginas
 
