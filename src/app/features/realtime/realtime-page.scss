@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+section {
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+.today-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  h2 {
+    font-size: var(--t-xl);
+    font-weight: 300;
+  }
+  .mini {
+    margin: 0;
+  }
+}
+.crit {
+  color: var(--crit);
+}
+.rose {
+  color: var(--rose);
+}
+.rt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  grid-template-areas: 'a c' 'b c';
+  gap: 20px;
+}
+.a {
+  grid-area: a;
+}
+.b {
+  grid-area: b;
+}
+.c {
+  grid-area: c;
+}
+.b .chart {
+  height: 220px;
+  min-height: 220px;
+}
+.c ::ng-deep .panel {
+  height: 100%;
+}
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  max-height: 560px;
+  li {
+    display: grid;
+    grid-template-columns: 14px 44px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+    font-size: var(--t-sm);
+    &:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+  svg {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: translateY(2px);
+  }
+  time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-kind='over'] {
+    svg {
+      stroke: var(--crit);
+    }
+    span {
+      color: var(--crit);
+    }
+  }
+  [data-kind='tolerance'] svg {
+    stroke: var(--warn);
+  }
+  [data-kind='pf'] svg {
+    stroke: var(--rose);
+  }
+  [data-kind='comm-lost'] svg {
+    stroke: var(--crit);
+  }
+  [data-kind='comm-back'] svg {
+    stroke: var(--lime);
+  }
+}
+@media (max-width: 1080px) {
+  .rt-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'a' 'c' 'b';
+  }
+  .events {
+    max-height: 320px;
+  }
+}

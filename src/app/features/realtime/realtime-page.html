@@ -1,0 +1,89 @@
+<header class="page-head">
+  <div>
+    <h2>Tempo real</h2>
+    <p class="sub">
+      Multimedidor {{ rt.energy.meter().serial }} via Modbus. Estes valores ainda não foram
+      consolidados pela CCEE.
+    </p>
+  </div>
+</header>
+
+<oc-live-strip />
+
+<section aria-labelledby="today-title">
+  <div class="today-head">
+    <h2 id="today-title">Hoje</h2>
+    <dl class="mini">
+      <div>
+        <dt>Consumo até agora</dt>
+        <dd>{{ s().kwh | number: '1.0-0' }} <small>kWh</small></dd>
+      </div>
+      <div>
+        <dt>Maior demanda</dt>
+        <dd [class.crit]="s().peakKw > rt.limit()">
+          {{ s().peakKw | number: '1.1-1' }}
+          <small>kW{{ s().peakAt ? ' às ' + hm(s().peakAt) : '' }}</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Menor fator de potência</dt>
+        <dd [class.rose]="s().minPf < rt.contract().pfRef">{{ s().minPf | number: '1.2-2' }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="rt-grid">
+    <oc-panel
+      class="a"
+      heading="Demanda a cada 15 minutos"
+      note="A barra tracejada é o intervalo em andamento, com a demanda projetada"
+    >
+      <div class="chart" [ocChart]="demandOpt()" [ocChartLive]="true"></div>
+    </oc-panel>
+
+    <oc-panel
+      class="b"
+      heading="Fator de potência"
+      note="Abaixo de 0,92 há cobrança de excedente reativo"
+    >
+      <div class="chart" [ocChart]="pfOpt()"></div>
+    </oc-panel>
+
+    <oc-panel class="c" heading="Eventos de hoje" [expandable]="false">
+      @if (rt.events().length) {
+        <ol class="events">
+          @for (e of rt.events(); track e.t + e.kind) {
+            <li [attr.data-kind]="e.kind">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                @switch (e.kind) {
+                  @case ('over') {
+                    <path d="M7 2.5l5 9H2z M7 6v2.5 M7 10v.2" />
+                  }
+                  @case ('tolerance') {
+                    <path d="M7 3.5v4M7 10v.5" />
+                  }
+                  @case ('pf') {
+                    <path d="M2 10c2-6 4-6 5 0s3 6 5 0" />
+                  }
+                  @case ('comm-back') {
+                    <path d="M3 7.5l2.5 2.5L11 4.5" />
+                  }
+                  @default {
+                    <path d="M4 4l6 6M10 4l-6 6" />
+                  }
+                }
+              </svg>
+              <time>{{ hm(e.t) }}</time>
+              <span>{{ e.text }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="empty">
+          Nada fora do normal hoje: sem ultrapassagem, fator de potência acima de 0,92 e medidor
+          comunicando.
+        </p>
+      }
+    </oc-panel>
+  </div>
+</section>
